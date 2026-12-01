@@ -1,0 +1,25 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.cache/
+bin/
+dist/
+tmp/
+*.test
+*.prof
+coverage.out
+coverage.html
+coverage.*
+*.exe
+*.log
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+bruno/**/environments/*.local.bru
+bruno/**/results/
+bruno/*.zip
+Referensi/

@@ -1,0 +1,2 @@
+-- +goose Up
+ALTER TABLE tbl_user ADD COLUMN IF NOT EXISTS show_adult BOOLEAN NOT NULL DEFAULT false;

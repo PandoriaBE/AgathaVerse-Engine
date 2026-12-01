@@ -1,0 +1,8 @@
+.git
+.cache
+.env
+.env.*
+!.env.example
+bin
+coverage.*
+*.exe

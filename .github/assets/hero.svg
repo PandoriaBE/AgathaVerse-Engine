@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-label="AgathaVerse Engine">
+  <defs>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00ff9c">
+        <animate attributeName="stop-color" values="#00ff9c;#00d4ff;#b26bff;#00ff9c" dur="8s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="#00d4ff">
+        <animate attributeName="stop-color" values="#00d4ff;#b26bff;#00ff9c;#00d4ff" dur="8s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#00ff9c" stop-opacity="0.18"/>
+      <stop offset="60%" stop-color="#00d4ff" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#0d1117" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#00ff9c" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00ff9c" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#00ff9c" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#00ff9c" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="neon" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="frame"><rect width="1200" height="380" rx="18"/></clipPath>
+    <style>
+      .mono { font-family: 'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace; }
+      .title { font-size: 104px; font-weight: 800; letter-spacing: 10px; }
+      .glitch-r { fill: #ff2e88; opacity: 0; animation: gr 5s infinite steps(1); }
+      .glitch-c { fill: #00e5ff; opacity: 0; animation: gc 5s infinite steps(1); }
+      @keyframes gr { 0%,88%,100% { opacity: 0; transform: translate(0,0);} 89% { opacity: .75; transform: translate(-6px,2px);} 91% { opacity: .75; transform: translate(5px,-3px);} 93% { opacity: 0; } }
+      @keyframes gc { 0%,88%,100% { opacity: 0; transform: translate(0,0);} 90% { opacity: .75; transform: translate(6px,-2px);} 92% { opacity: .75; transform: translate(-4px,3px);} 94% { opacity: 0; } }
+      .sub { font-size: 22px; fill: #8b949e; letter-spacing: 4px; }
+      .tag { font-size: 15px; fill: #00ff9c; letter-spacing: 3px; }
+      .type { transform: translateX(1000px); animation: type 3.2s steps(44) 0.6s both; }
+      @keyframes type { from { transform: translateX(0);} to { transform: translateX(1000px);} }
+      .cursor { animation: blink 1s steps(1) infinite; }
+      @keyframes blink { 50% { opacity: 0; } }
+      .scan { animation: scan 6s linear infinite; }
+      @keyframes scan { from { transform: translateY(-120px);} to { transform: translateY(400px);} }
+      .float { animation: float 7s ease-in-out infinite; }
+      @keyframes float { 0%,100% { transform: translateY(0); opacity: .25;} 50% { transform: translateY(-18px); opacity: .9;} }
+      .hud { stroke: #00ff9c; stroke-width: 2; fill: none; opacity: .7; }
+      .pulse { animation: pulse 2.4s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { opacity: .35;} 50% { opacity: 1;} }
+    </style>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="380" fill="#0d1117"/>
+    <rect width="1200" height="380" fill="url(#grid)"/>
+    <rect width="1200" height="380" fill="url(#glow)"/>
+
+    <!-- orbit rings -->
+    <g transform="translate(600 175)" opacity="0.35">
+      <ellipse rx="430" ry="120" fill="none" stroke="#00ff9c" stroke-opacity="0.25" stroke-dasharray="4 10">
+        <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="60s" repeatCount="indefinite"/>
+      </ellipse>
+      <ellipse rx="360" ry="150" fill="none" stroke="#00d4ff" stroke-opacity="0.18" stroke-dasharray="2 14">
+        <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="80s" repeatCount="indefinite"/>
+      </ellipse>
+      <circle r="4" fill="#00ff9c">
+        <animateMotion dur="14s" repeatCount="indefinite" path="M-430 0 A430 120 0 1 1 430 0 A430 120 0 1 1 -430 0"/>
+      </circle>
+      <circle r="3" fill="#b26bff">
+        <animateMotion dur="20s" repeatCount="indefinite" path="M360 0 A360 150 0 1 0 -360 0 A360 150 0 1 0 360 0"/>
+      </circle>
+    </g>
+
+    <!-- particles -->
+    <g fill="#00ff9c">
+      <circle class="float" cx="140" cy="300" r="2" style="animation-delay:0s"/>
+      <circle class="float" cx="260" cy="90" r="1.5" style="animation-delay:1.2s"/>
+      <circle class="float" cx="980" cy="80" r="2" style="animation-delay:2.1s"/>
+      <circle class="float" cx="1080" cy="290" r="1.5" style="animation-delay:3.4s"/>
+      <circle class="float" cx="820" cy="320" r="1.5" style="animation-delay:4.2s"/>
+      <circle class="float" cx="380" cy="330" r="2" style="animation-delay:5s"/>
+    </g>
+
+    <!-- HUD corners -->
+    <path class="hud" d="M30 70V30H70"/>
+    <path class="hud" d="M1130 30H1170V70"/>
+    <path class="hud" d="M30 310V350H70"/>
+    <path class="hud" d="M1170 310V350H1130"/>
+    <text x="80" y="44" class="mono tag pulse">● SYS.ONLINE</text>
+    <text x="1120" y="44" class="mono tag" text-anchor="end" opacity="0.6">v.2026</text>
+
+    <!-- title with glitch layers -->
+    <g class="mono title" text-anchor="middle">
+      <text x="600" y="190" class="glitch-r">AGATHAVERSE</text>
+      <text x="600" y="190" class="glitch-c">AGATHAVERSE</text>
+      <text x="600" y="190" fill="url(#title)" filter="url(#neon)">AGATHAVERSE</text>
+    </g>
+
+    <!-- typed subtitle -->
+    <g class="mono">
+      <text x="600" y="248" class="sub" text-anchor="middle">THE ENGINE — SOURCE-AVAILABLE CORE</text>
+      <rect class="type" x="220" y="226" width="770" height="32" fill="#0d1117"/>
+    </g>
+    <text x="600" y="300" class="mono tag" text-anchor="middle" opacity="0.85">&gt; the engine behind <tspan fill="#ffffff">Pandoria</tspan> &amp; <tspan fill="#ff6b5b">KAZE</tspan><tspan class="cursor"> ▌</tspan></text>
+
+    <!-- scanline -->
+    <rect class="scan" x="0" y="0" width="1200" height="120" fill="url(#scan)"/>
+  </g>
+  <rect x="1" y="1" width="1198" height="378" rx="18" fill="none" stroke="#00ff9c" stroke-opacity="0.35"/>
+</svg>

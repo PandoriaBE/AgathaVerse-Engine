@@ -1,0 +1,103 @@
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_USER: ${DATABASE_USER:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Isi DATABASE_PASSWORD pada .env}
+      POSTGRES_DB: ${DATABASE_NAME:-micro_anime}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    mem_limit: 512m
+    pids_limit: 100
+    restart: unless-stopped
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.migrate
+    environment:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: sslmode=disable connect_timeout=5
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${DATABASE_USER:-postgres}
+      PGPASSWORD: ${DATABASE_PASSWORD:?Isi DATABASE_PASSWORD}
+      PGDATABASE: ${DATABASE_NAME:-micro_anime}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+  redis:
+    image: redis:7-alpine
+    container_name: micro_anime-redis
+    command:
+      - redis-server
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --requirepass
+      - ${REDIS_PASSWORD:?Isi REDIS_PASSWORD pada .env}
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Isi REDIS_PASSWORD pada .env}
+    networks:
+      - default
+    mem_limit: 192m
+    restart: unless-stopped
+  micro_anime:
+    build: .
+    container_name: micro_anime
+    ports:
+      - "127.0.0.1:8088:8080"
+    env_file: .env
+    environment:
+      DATABASE_HOST: postgres
+      REDIS_HOST: redis
+      GIN_MODE: release
+      HTTP_GZIP_ENABLED: "false"
+      EXTRACTOR_ENABLED: "false"
+      IMAGE_CACHE_DIR: "/app/cache/images"
+    volumes:
+      - image_cache:/app/cache/images
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    networks:
+      - default
+      - pandoria_net
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 100
+    mem_limit: 512m
+    restart: unless-stopped
+
+networks:
+  default:
+  pandoria_net:
+
+volumes:
+  postgres_data:
+  image_cache:

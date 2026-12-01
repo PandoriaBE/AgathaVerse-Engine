@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pandoria User Analytics — Live Tracking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --web: #38bdf8;
+      --apk: #a855f7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 28px 16px 48px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    h1 { font-size: 1.55rem; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: rgba(16,185,129,0.12); color: var(--success); border: 1px solid rgba(16,185,129,0.3);
+      margin-bottom: 8px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+    .auth-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .auth-bar input[type="password"], .auth-bar input[type="text"] {
+      flex: 1 1 260px;
+      background: #030712;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+    }
+    .btn {
+      border: 0; border-radius: 8px; padding: 9px 15px;
+      font-size: 0.86rem; font-weight: 600; cursor: pointer;
+      background: var(--primary); color: #fff; transition: background .15s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-ghost {
+      background: #1e293b; color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: #293548; }
+    .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--muted); cursor: pointer; }
+    .status-line { font-size: 0.84rem; color: var(--muted); margin-bottom: 16px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .error-box {
+      background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35);
+      color: #fca5a5; padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; display: none;
+    }
+    .grid-4 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;
+    }
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    }
+    .kpi-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 2.15rem; font-weight: 800; color: #fff; margin: 6px 0 4px; }
+    .kpi-sub { font-size: 0.83rem; color: var(--muted); }
+    .card-title { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .bar-wrap {
+      height: 10px; border-radius: 999px; background: #030712; overflow: hidden; display: flex; margin: 10px 0 14px;
+    }
+    .bar-web { background: var(--web); height: 100%; transition: width .3s; }
+    .bar-apk { background: var(--apk); height: 100%; transition: width .3s; }
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.88rem;
+    }
+    .row:last-child { border-bottom: 0; }
+    .pill {
+      display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    details {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px;
+    }
+    summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; color: var(--muted); }
+    pre {
+      margin-top: 12px; background: #030712; padding: 14px; border-radius: 8px;
+      overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div>
+      <div class="badge"><span class="dot"></span> Live Redis HyperLogLog + PostgreSQL</div>
+      <h1>Pandoria User Tracking Dashboard</h1>
+      <div class="sub">Pengunjung unik ter-deduplikasi (Web vs APK, Guest vs Terdaftar, tanpa akun testing)</div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <a class="btn btn-ghost" href="/jawaban.html" style="text-decoration:none;">Jawaban API</a>
+      <button class="btn" id="refreshBtn" type="button">Muat Ulang</button>
+    </div>
+  </div>
+
+  <div class="auth-bar">
+    <input id="adminKey" type="password" placeholder="Masukkan X-Admin-Key (dari .env VPS)..." autocomplete="off">
+    <button class="btn btn-ghost" id="toggleKeyBtn" type="button">Lihat</button>
+    <button class="btn" id="loadBtn" type="button">Tampilkan Data</button>
+    <button class="btn btn-ghost" id="clearKeyBtn" type="button">Hapus Key</button>
+    <label class="chk"><input type="checkbox" id="autoRefresh" checked> Auto-refresh 30s</label>
+  </div>
+
+  <div id="errBox" class="error-box"></div>
+  <div class="status-line">
+    <span id="statusText">Masukkan <code>X-Admin-Key</code> lalu klik <strong>Tampilkan Data</strong>.</span>
+    <span id="updatedAt" class="mono"></span>
+  </div>
+
+  <div class="grid-4">
+    <div class="card">
+      <div class="kpi-label">DAU (Hari Ini)</div>
+      <div class="kpi-val" id="kpiDau">-</div>
+      <div class="kpi-sub" id="kpiDauSub">Web: - · APK: -</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">WAU (7 Hari)</div>
+      <div class="kpi-val" id="kpiWau">-</div>
+      <div class="kpi-sub" id="kpiWauSub">Web: - · APK: -</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">MAU (30 Hari)</div>
+      <div class="kpi-val" id="kpiMau">-</div>
+      <div class="kpi-sub" id="kpiMauSub">Web: - · APK: -</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Akun Terdaftar Nyata</div>
+      <div class="kpi-val" id="kpiReg">-</div>
+      <div class="kpi-sub" id="kpiRegSub">Akun testing disaring: -</div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card" id="cardDau"></div>
+    <div class="card" id="cardWau"></div>
+    <div class="card" id="cardMau"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title"><span>Detail Akun Terdaftar Nyata (<code>tbl_user</code>)</span><span class="mono" style="font-size:0.8rem;color:var(--muted);" id="regExcluded"></span></div>
+    <div class="grid-3" style="margin-bottom:0;">
+      <div>
+        <div class="row"><span>Aktif Hari Ini</span><strong class="mono" id="regToday">-</strong></div>
+        <div class="row"><span>Aktif 7 Hari Terakhir</span><strong class="mono" id="reg7">-</strong></div>
+        <div class="row"><span>Aktif 30 Hari Terakhir</span><strong class="mono" id="reg30">-</strong></div>
+      </div>
+      <div>
+        <div class="row"><span><span class="pill" style="background:var(--web)"></span>Platform Terakhir: Web</span><strong class="mono" id="regWeb">-</strong></div>
+        <div class="row"><span><span class="pill" style="background:var(--apk)"></span>Platform Terakhir: APK</span><strong class="mono" id="regApk">-</strong></div>
+        <div class="row"><span><span class="pill" style="background:#64748b"></span>Belum Terdeteksi (Lama)</span><strong class="mono" id="regUnk">-</strong></div>
+      </div>
+      <div style="font-size:0.84rem;color:var(--muted);line-height:1.6;">
+        Catatan: <strong>Web</strong> terdeteksi otomatis tanpa perubahan FE. <strong>APK</strong> terdeteksi otomatis via User-Agent (<code>Dart</code>/<code>okhttp</code>/<code>Dalvik</code>/<code>wv</code>) atau header <code>X-Client-Platform: apk</code>. Crawler &amp; bot tidak dihitung.
+      </div>
+    </div>
+  </div>
+
+  <details>
+    <summary>Lihat Raw JSON Response</summary>
+    <pre id="rawJson">{}</pre>
+  </details>
+</div>
+
+<script>
+const STORAGE_KEY = 'pandoria_admin_stats_key';
+const keyInput = document.getElementById('adminKey');
+const errBox = document.getElementById('errBox');
+const statusText = document.getElementById('statusText');
+const updatedAt = document.getElementById('updatedAt');
+const autoRefresh = document.getElementById('autoRefresh');
+
+keyInput.value = localStorage.getItem(STORAGE_KEY) || '';
+
+document.getElementById('toggleKeyBtn').onclick = () => {
+  keyInput.type = keyInput.type === 'password' ? 'text' : 'password';
+};
+document.getElementById('clearKeyBtn').onclick = () => {
+  localStorage.removeItem(STORAGE_KEY);
+  keyInput.value = '';
+  statusText.textContent = 'Key dihapus dari browser.';
+};
+document.getElementById('loadBtn').onclick = fetchStats;
+document.getElementById('refreshBtn').onclick = fetchStats;
+
+function renderPeriodCard(elId, title, p) {
+  const total = p.total || 0;
+  const webPct = total > 0 ? Math.round((p.web / total) * 100) : 0;
+  const apkPct = total > 0 ? Math.round((p.apk / total) * 100) : 0;
+  document.getElementById(elId).innerHTML = `
+    <div class="card-title"><span>${title}</span><span class="mono">${total} unik</span></div>
+    <div class="bar-wrap">
+      <div class="bar-web" style="width:${webPct}%"></div>
+      <div class="bar-apk" style="width:${apkPct}%"></div>
+    </div>
+    <div class="row"><span><span class="pill" style="background:var(--web)"></span>Web Total</span><strong class="mono">${p.web} (${webPct}%)</strong></div>
+    <div class="row"><span style="padding-left:16px;color:var(--muted)">Web Guest / Daftar</span><span class="mono">${p.webGuest} / ${p.webRegistered}</span></div>
+    <div class="row"><span><span class="pill" style="background:var(--apk)"></span>APK Total</span><strong class="mono">${p.apk} (${apkPct}%)</strong></div>
+    <div class="row"><span style="padding-left:16px;color:var(--muted)">APK Guest / Daftar</span><span class="mono">${p.apkGuest} / ${p.apkRegistered}</span></div>
+    <div class="row"><span>Total Guest vs Daftar</span><strong class="mono">${p.guest} / ${p.registered}</strong></div>
+  `;
+}
+
+async function fetchStats() {
+  const k = keyInput.value.trim();
+  if (!k) {
+    errBox.style.display = 'block';
+    errBox.textContent = 'Masukkan X-Admin-Key terlebih dahulu.';
+    return;
+  }
+  localStorage.setItem(STORAGE_KEY, k);
+  errBox.style.display = 'none';
+  statusText.textContent = 'Memuat data tracking...';
+
+  const apiUrl = (location.protocol === 'file:')
+    ? 'https://pandoria.web.id/api/v1/admin/stats/users'
+    : '/api/v1/admin/stats/users';
+
+  try {
+    const res = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Key': k },
+      body: '{}'
+    });
+    const data = await res.json();
+    if (!res.ok || data.responseCode !== '00') {
+      throw new Error((data.responseCode || res.status) + ': ' + (data.responseMessage || 'Gagal memuat data'));
+    }
+    const d = data.responseData;
+    document.getElementById('kpiDau').textContent = d.dau.total;
+    document.getElementById('kpiDauSub').textContent = `Web: ${d.dau.web} · APK: ${d.dau.apk}`;
+    document.getElementById('kpiWau').textContent = d.wau.total;
+    document.getElementById('kpiWauSub').textContent = `Web: ${d.wau.web} · APK: ${d.wau.apk}`;
+    document.getElementById('kpiMau').textContent = d.mau.total;
+    document.getElementById('kpiMauSub').textContent = `Web: ${d.mau.web} · APK: ${d.mau.apk}`;
+    document.getElementById('kpiReg').textContent = d.registered.totalReal;
+    document.getElementById('kpiRegSub').textContent = `Akun testing disaring: ${d.registered.testAccountsExcluded}`;
+
+    renderPeriodCard('cardDau', 'DAU — Hari Ini', d.dau);
+    renderPeriodCard('cardWau', 'WAU — 7 Hari', d.wau);
+    renderPeriodCard('cardMau', 'MAU — 30 Hari', d.mau);
+
+    document.getElementById('regExcluded').textContent = `${d.registered.testAccountsExcluded} akun test diabaikan`;
+    document.getElementById('regToday').textContent = d.registered.activeToday;
+    document.getElementById('reg7').textContent = d.registered.active7Days;
+    document.getElementById('reg30').textContent = d.registered.active30Days;
+    document.getElementById('regWeb').textContent = d.registered.byPlatform.web || 0;
+    document.getElementById('regApk').textContent = d.registered.byPlatform.apk || 0;
+    document.getElementById('regUnk').textContent = d.registered.byPlatform.unknown || 0;
+
+    document.getElementById('rawJson').textContent = JSON.stringify(d, null, 2);
+    statusText.textContent = 'Data live berhasil dimuat.';
+    updatedAt.textContent = 'Update: ' + new Date().toLocaleString('id-ID');
+  } catch (e) {
+    errBox.style.display = 'block';
+    errBox.textContent = 'Error: ' + e.message;
+    statusText.textContent = 'Gagal memuat data.';
+  }
+}
+
+setInterval(() => {
+  if (autoRefresh.checked && keyInput.value.trim()) fetchStats();
+}, 30000);
+
+if (keyInput.value.trim()) fetchStats();
+</script>
+</body>
+</html>
