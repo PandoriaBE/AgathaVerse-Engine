@@ -4,7 +4,7 @@
 
 <br/><br/>
 
-<a href="https://github.com/mrifkalagatha/AgathaVerse"><img src="https://img.shields.io/badge/🌌%20SHOWCASE-AgathaVerse-00ff9c?style=for-the-badge&labelColor=0d1117" alt="Showcase"/></a>
+<a href="https://github.com/PandoriaBE/AgathaVerse"><img src="https://img.shields.io/badge/🌌%20SHOWCASE-AgathaVerse-00ff9c?style=for-the-badge&labelColor=0d1117" alt="Showcase"/></a>
 &nbsp;
 <a href="https://pandoria.web.id"><img src="https://img.shields.io/badge/▶%20LIVE-pandoria.web.id-00d4ff?style=for-the-badge&labelColor=0d1117" alt="Pandoria"/></a>
 &nbsp;
